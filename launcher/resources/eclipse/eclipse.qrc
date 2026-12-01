@@ -1,0 +1,11 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/eclipse">
+        <file>eclipse_dark.qss</file>
+        <file>logo-wide.png</file>
+        <file>check.svg</file>
+        <file>chevron-down.svg</file>
+        <file>chevron-up.svg</file>
+        <file>chevron-right.svg</file>
+    </qresource>
+</RCC>
