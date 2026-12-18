@@ -572,7 +572,8 @@ void AccountList::setListFilePath(QString path, bool autosave)
 bool AccountList::anyAccountIsValid()
 {
     for (auto account : m_accounts) {
-        if (account->ownsMinecraft()) {
+        // Eclipse Launcher: offline accounts are playable without a Microsoft account.
+        if (account->ownsMinecraft() || account->accountType() == AccountType::Offline) {
             return true;
         }
     }

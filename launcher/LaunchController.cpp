@@ -96,8 +96,8 @@ void LaunchController::decideAccount()
     if (!accounts->anyAccountIsValid()) {
         // Tell the user they need to log in at least one account in order to play.
         auto reply = CustomMessageBox::selectable(m_parentWidget, tr("No Accounts"),
-                                                  tr("In order to play Minecraft, you must have at least one Microsoft "
-                                                     "account which owns Minecraft logged in. "
+                                                  tr("In order to play Minecraft, you must have at least one "
+                                                     "account added (Microsoft or offline). "
                                                      "Would you like to open the account manager to add an account now?"),
                                                   QMessageBox::Information, QMessageBox::Yes | QMessageBox::No)
                          ->exec();
@@ -152,7 +152,8 @@ LaunchDecision LaunchController::decideLaunchMode()
     }
 
     if (!accountToCheck) {
-        m_actualLaunchMode = LaunchMode::Demo;
+        // Eclipse Launcher: an offline account plays offline without any Microsoft account.
+        m_actualLaunchMode = m_accountToUse->accountType() == AccountType::Offline ? LaunchMode::Offline : LaunchMode::Demo;
         return LaunchDecision::Continue;
     }
 

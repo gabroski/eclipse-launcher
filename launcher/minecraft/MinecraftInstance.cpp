@@ -1142,9 +1142,30 @@ QList<LaunchStep::Ptr> MinecraftInstance::createUpdateTask()
     };
 }
 
+// Eclipse Launcher: every Fabric 1.21.11 instance ships with GabroConfig (the mod only supports that version).
+void MinecraftInstance::ensureGabroConfig()
+{
+    if (!m_components->getComponent("net.fabricmc.fabric-loader") || m_components->getComponentVersion("net.minecraft") != "1.21.11")
+        return;
+    const QString src = APPLICATION->getJarPath("gabroconfig.jar");
+    if (src.isEmpty() || !QFileInfo::exists(src))
+        return;
+    QDir mods(modsRoot());
+    if (!mods.mkpath("."))
+        return;
+    if (!mods.entryList({ "gabroconfig-*.jar" }, QDir::Files).isEmpty())  // user's own copy wins
+        return;
+    const QString dst = mods.filePath("gabroconfig.jar");
+    if (QFileInfo(dst).size() != QFileInfo(src).size()) {
+        QFile::remove(dst);
+        QFile::copy(src, dst);
+    }
+}
+
 LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, MinecraftTarget::Ptr targetToJoin)
 {
     updateRuntimeContext();
+    ensureGabroConfig();
     auto process = LaunchTask::create(this);
     auto pptr = process.get();
 
