@@ -195,7 +195,7 @@ void PageContainer::createUI()
     m_layout->addWidget(sidebar, 0, 0, 3, 1);
     m_layout->addLayout(stackWrap, 1, 1, 1, 1);
     m_layout->setColumnStretch(1, 4);
-    m_layout->setContentsMargins(0, 0, 0, 0);
+    m_layout->setContentsMargins(20, 12, 12, 20);
     m_layout->setSpacing(0);
     setLayout(m_layout);
 }

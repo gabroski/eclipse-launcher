@@ -649,6 +649,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("ApplicationTheme", QString("eclipse_dark"));
         // Eclipse Launcher: bump to move existing installs onto the current Eclipse design defaults once
         m_settings->registerSetting("EclipseDesignVersion", 0);
+        m_settings->registerSetting("EclipseBackground", "eclipse");
         m_settings->registerSetting("BackgroundCat", QString("kitteh"));
 
         // Remembered state
@@ -1225,10 +1226,10 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
     // the setup wizard applies the selected theme itself before it is shown
     // Eclipse Launcher: one-time switch of older installs to the Eclipse theme + icons
-    if (m_settings->get("EclipseDesignVersion").toInt() < 1) {
+    if (m_settings->get("EclipseDesignVersion").toInt() < 2) {
         m_settings->set("ApplicationTheme", QStringLiteral("eclipse_dark"));
         m_settings->set("IconTheme", QStringLiteral("eclipse_icons"));
-        m_settings->set("EclipseDesignVersion", 1);
+        m_settings->set("EclipseDesignVersion", 2);
     }
 
     if (!createSetupWizard()) {
@@ -1680,6 +1681,29 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
     }
 }
 
+void Application::openSettingsPage(const QString& page)
+{
+    if (!m_globalSettingsProvider) {
+        return;
+    }
+    m_globalSettingsProvider->setDialogTitle(tr("Settings"));
+    emit globalSettingsAboutToOpen();
+    auto* dialog = new PageDialog(m_globalSettingsProvider.get(), page, m_mainWindow);
+    auto* lock = new SettingsObject::Lock(settings());
+    connect(dialog, &PageDialog::applied, this, &Application::globalSettingsApplied);
+    connect(dialog, &QDialog::finished, this, [dialog, lock] {
+        delete lock;  // writes the settings file
+        dialog->deleteLater();
+    });
+    const bool hosted = m_mainWindow->hostPage(dialog, MainWindow::EclipseNav::None, [dialog] {
+        static_cast<QDialog*>(dialog)->accept();  // leaving the page keeps the changes, like closing the old window did
+        return dialog->isHidden();
+    });
+    if (!hosted) {
+        dialog->open();
+    }
+}
+
 MainWindow* Application::showMainWindow(bool minimized)
 {
     if (m_mainWindow) {
@@ -1748,7 +1772,9 @@ InstanceWindow* Application::showInstanceWindow(MinecraftInstance* instance, con
         window->raise();
         window->activateWindow();
     } else {
-        window = new InstanceWindow(instance);
+        // Eclipse Launcher: open inside the main window when it is available
+        const bool embed = m_mainWindow && m_mainWindow->canHostPage();
+        window = new InstanceWindow(instance, embed ? m_mainWindow : nullptr);
         m_openWindows++;
         connect(window, &InstanceWindow::isClosing, this, [this, instance] {
             instance->setWindow(nullptr);
@@ -1758,6 +1784,10 @@ InstanceWindow* Application::showInstanceWindow(MinecraftInstance* instance, con
             on_windowClose();
         });
         instance->setWindow(window);
+        if (embed && !m_mainWindow->hostPage(window, MainWindow::EclipseNav::Versions, [window] { return window->requestClose(); })) {
+            window->setParent(nullptr, Qt::Window);
+            window->show();
+        }
     }
 
     if (!page.isEmpty()) {

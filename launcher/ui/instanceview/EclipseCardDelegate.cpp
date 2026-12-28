@@ -50,21 +50,6 @@ QCache<QString, CachedBanner>& bannerCache()
     return cache;
 }
 
-QColor loaderColor(const QString& loader)
-{
-    if (loader == "Fabric")
-        return QColor(0xDB, 0xB8, 0x8C);
-    if (loader == "Quilt")
-        return QColor(0xC0, 0x84, 0xFC);
-    if (loader == "NeoForge")
-        return QColor(0xF9, 0x73, 0x16);
-    if (loader == "Forge")
-        return QColor(0x60, 0xA5, 0xFA);
-    if (loader == "LiteLoader")
-        return QColor(0x34, 0xD3, 0x99);
-    return Eclipse::Muted;
-}
-
 void drawPill(QPainter* p, const QRect& r, const QString& text, const QColor& fg, const QColor& bg, const QFont& font)
 {
     p->save();
@@ -77,22 +62,17 @@ void drawPill(QPainter* p, const QRect& r, const QString& text, const QColor& fg
     p->restore();
 }
 
-int pillWidth(const QFont& font, const QString& text)
-{
-    return QFontMetrics(font).horizontalAdvance(text) + 16;
-}
-
 void drawCircleButton(QPainter* p, const QRect& r, const QIcon& icon, bool primary, bool hot)
 {
     p->save();
     p->setPen(primary ? Qt::NoPen : QPen(QColor(255, 255, 255, 40), 1));
-    QColor bg = primary ? (hot ? Eclipse::CoronaHover : Eclipse::Corona) : QColor(11, 13, 18, hot ? 235 : 190);
+    QColor bg = primary ? (hot ? Eclipse::CoronaHover : Eclipse::Corona) : QColor(17, 23, 28, hot ? 235 : 190);
     p->setBrush(bg);
     p->drawEllipse(r);
     const int pad = primary ? r.width() / 4 : r.width() / 4;
     QRect ir = r.adjusted(pad, pad, -pad, -pad);
     if (primary) {
-        // solid play triangle in obsidian on amber
+        // solid white play triangle on the accent colour
         QPainterPath tri;
         const QRectF t = QRectF(ir).adjusted(ir.width() * 0.12, 0, 0, 0);
         tri.moveTo(t.left(), t.top());
@@ -100,7 +80,7 @@ void drawCircleButton(QPainter* p, const QRect& r, const QIcon& icon, bool prima
         tri.lineTo(t.left(), t.bottom());
         tri.closeSubpath();
         p->setRenderHint(QPainter::Antialiasing);
-        p->fillPath(tri, Eclipse::Void);
+        p->fillPath(tri, Qt::white);
     } else {
         icon.paint(p, ir);
     }
@@ -217,6 +197,40 @@ QString EclipseCardDelegate::minecraftVersion(BaseInstance* instance)
     return packInfo(instance).version;
 }
 
+QString EclipseCardDelegate::captionFor(BaseInstance* instance)
+{
+    return QString("%1 %2").arg(minecraftVersion(instance), loaderName(instance)).trimmed();
+}
+
+QString EclipseCardDelegate::bannerPathFor(BaseInstance* instance)
+{
+    if (!instance)
+        return {};
+    const QDir root(instance->instanceRoot());
+    for (const auto& name : { "banner.png", "banner.jpg", "banner.jpeg", "banner.webp" }) {
+        if (root.exists(name))
+            return root.filePath(name);
+    }
+    const QDir shots(QDir(instance->gameRoot()).filePath("screenshots"));
+    const auto files = shots.entryInfoList({ "*.png", "*.jpg" }, QDir::Files, QDir::Time);
+    return files.isEmpty() ? QString() : files.first().absoluteFilePath();
+}
+
+QPixmap EclipseCardDelegate::loadBanner(const QString& path, const QSize& cover)
+{
+    if (path.isEmpty())
+        return {};
+    // decode at a bounded size; skip absurd images (e.g. a huge or malformed file dropped in the folder)
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QSize src = reader.size();
+    constexpr qint64 maxPixels = 8192LL * 8192LL;
+    if (!src.isValid() || qint64(src.width()) * src.height() > maxPixels)
+        return {};
+    reader.setScaledSize(src.scaled(cover, Qt::KeepAspectRatioByExpanding).boundedTo(QSize(2048, 2048)));
+    return QPixmap::fromImage(reader.read());
+}
+
 QPixmap EclipseCardDelegate::bannerFor(BaseInstance* instance)
 {
     if (!instance)
@@ -225,40 +239,13 @@ QPixmap EclipseCardDelegate::bannerFor(BaseInstance* instance)
     const auto now = QDateTime::currentDateTimeUtc();
     if (auto* hit = bannerCache().object(key); hit && hit->checked.secsTo(now) < 30)
         return hit->pixmap;
-
-    QString path;
-    const QDir root(instance->instanceRoot());
-    for (const auto& name : { "banner.png", "banner.jpg", "banner.jpeg", "banner.webp" }) {
-        if (root.exists(name)) {
-            path = root.filePath(name);
-            break;
-        }
+    const QSize cover(CardWidth * 3, bannerHeightFor(CardWidth * 3));
+    QPixmap result = loadBanner(bannerPathFor(instance), cover);
+    if (result.isNull()) {  // no picture yet: one of the bundled scenes, always the same one for an instance
+        static const char* const scenes[] = { "eclipse", "sunset", "aurora", "daylight" };
+        result = loadBanner(QString(":/eclipse/scenes/%1.jpg").arg(scenes[qHash(key, 0) % 4]), cover);
     }
-    if (path.isEmpty()) {
-        const QDir shots(QDir(instance->gameRoot()).filePath("screenshots"));
-        const auto files = shots.entryInfoList({ "*.png", "*.jpg" }, QDir::Files, QDir::Time);
-        if (!files.isEmpty())
-            path = files.first().absoluteFilePath();
-    }
-
-    auto* entry = new CachedBanner{ {}, now };
-    if (!path.isEmpty()) {
-        // decode at a bounded size; skip absurd images (e.g. a huge or malformed file dropped in the folder)
-        QImageReader reader(path);
-        reader.setAutoTransform(true);
-        const QSize src = reader.size();
-        constexpr qint64 maxPixels = 8192LL * 8192LL;
-        if (src.isValid() && qint64(src.width()) * src.height() <= maxPixels) {
-            const QSize target = src.scaled(QSize(CardWidth * 3, bannerHeightFor(CardWidth * 3)), Qt::KeepAspectRatioByExpanding)
-                                     .boundedTo(QSize(2048, 2048));
-            reader.setScaledSize(target);
-            const QImage img = reader.read();
-            if (!img.isNull())
-                entry->pixmap = QPixmap::fromImage(img);
-        }
-    }
-    QPixmap result = entry->pixmap;
-    bannerCache().insert(key, entry);
+    bannerCache().insert(key, new CachedBanner{ result, now });
     return result;
 }
 
@@ -286,44 +273,24 @@ void EclipseCardDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
     // banner
     painter->save();
     QPainterPath bannerPath;
-    bannerPath.addRoundedRect(banner.adjusted(0, 0, 0, Radius), Radius, Radius);
+    bannerPath.addRoundedRect(banner, Radius, Radius);
     painter->setClipPath(bannerPath.intersected(cardPath));
 
     const QPixmap px = bannerFor(instance);
-    if (!px.isNull()) {
-        const QSize scaled = px.size().scaled(banner.size(), Qt::KeepAspectRatioByExpanding);
-        QRect target(QPoint(), scaled);
-        target.moveCenter(banner.center());
-        painter->drawPixmap(target, px);
-    } else {
-        // generated "eclipse" banner: obsidian with a tinted corona glow seeded by the instance name
-        painter->fillRect(banner, QColor(0x10, 0x13, 0x1C));
-        const uint seed = qHash(opt.text);
-        const QColor tint = (seed % 3 == 0) ? Eclipse::Violet : (seed % 3 == 1 ? Eclipse::Corona : QColor(0xDC, 0x26, 0x26));
-        QRadialGradient glow(banner.center() + QPoint(int(seed % 60) - 30, 6), banner.width() * 0.55);
-        QColor t1 = tint;
-        t1.setAlpha(110);
-        QColor t2 = tint;
-        t2.setAlpha(0);
-        glow.setColorAt(0.0, t1);
-        glow.setColorAt(1.0, t2);
-        painter->fillRect(banner, glow);
-        // large instance icon
-        const int iconSide = 64;
-        QRect iconRect(0, 0, iconSide, iconSide);
-        iconRect.moveCenter(banner.center());
-        opt.icon.paint(painter, iconRect, Qt::AlignCenter);
-    }
+    const QSize scaled = px.size().scaled(banner.size(), Qt::KeepAspectRatioByExpanding);
+    QRect target(QPoint(), scaled);
+    target.moveCenter(banner.center());
+    painter->drawPixmap(target, px);
 
     // dark gradient overlay for legibility
     QLinearGradient shade(banner.topLeft(), banner.bottomLeft());
-    shade.setColorAt(0.0, QColor(11, 13, 18, 30));
-    shade.setColorAt(0.55, QColor(11, 13, 18, 40));
-    shade.setColorAt(1.0, QColor(20, 24, 34, hover || selected ? 235 : 225));
+    shade.setColorAt(0.0, QColor(17, 23, 28, 30));
+    shade.setColorAt(0.45, QColor(17, 23, 28, hover ? 20 : 50));
+    shade.setColorAt(1.0, QColor(17, 23, 28, 240));
     painter->fillRect(banner, shade);
 
     if (instance && instance->isRunning()) {
-        drawPill(painter, QRect(banner.left() + 10, banner.top() + 10, 74, 22), QObject::tr("Running"), Eclipse::Void, Eclipse::Corona,
+        drawPill(painter, QRect(banner.left() + 10, banner.top() + 10, 74, 22), QObject::tr("Running"), Qt::white, Eclipse::Corona,
                  [&] {
                      QFont f = opt.font;
                      f.setPointSizeF(f.pointSizeF() * 0.82);
@@ -344,45 +311,28 @@ void EclipseCardDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
     }
     painter->restore();
 
-    // footer: name + badges
-    const QRect footer(card.left() + 14, banner.bottom() + 8, card.width() - 28, FooterHeight - 14);
+    // name + version over the art
+    const QRect textArea = card.adjusted(14, 0, -14, -12);
+    QFont captionFont = opt.font;
+    captionFont.setPointSizeF(captionFont.pointSizeF() * 0.92);
     QFont nameFont = opt.font;
-    nameFont.setBold(true);
-    nameFont.setPointSizeF(nameFont.pointSizeF() * 1.08);
+    nameFont.setWeight(QFont::DemiBold);
+    nameFont.setPointSizeF(nameFont.pointSizeF() * 1.12);
+    painter->setFont(captionFont);
+    painter->setPen(QColor(0xC5, 0xCB, 0xE8));
+    painter->drawText(textArea, Qt::AlignLeft | Qt::AlignBottom, captionFor(instance));
     painter->setFont(nameFont);
-    painter->setPen(Eclipse::Text);
-    const QRect nameRect(footer.left(), footer.top(), footer.width(), QFontMetrics(nameFont).height());
-    painter->drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter,
-                      QFontMetrics(nameFont).elidedText(opt.text, Qt::ElideRight, nameRect.width()));
-
-    QFont pillFont = opt.font;
-    pillFont.setPointSizeF(pillFont.pointSizeF() * 0.82);
-    pillFont.setBold(true);
-    int x = footer.left();
-    const int pillY = nameRect.bottom() + 6;
-    const int pillH = 20;
-    const QString version = minecraftVersion(instance);
-    if (!version.isEmpty()) {
-        const int w = pillWidth(pillFont, version);
-        drawPill(painter, QRect(x, pillY, w, pillH), version, Eclipse::Text, Eclipse::Border, pillFont);
-        x += w + 6;
-    }
-    const QString loader = loaderName(instance);
-    if (!loader.isEmpty()) {
-        const QColor c = loaderColor(loader);
-        QColor bg = c;
-        bg.setAlpha(40);
-        const int w = pillWidth(pillFont, loader);
-        drawPill(painter, QRect(x, pillY, w, pillH), loader, c, bg, pillFont);
-    }
+    painter->setPen(Qt::white);
+    painter->drawText(textArea.adjusted(0, 0, 0, -QFontMetrics(captionFont).height()), Qt::AlignLeft | Qt::AlignBottom,
+                      QFontMetrics(nameFont).elidedText(opt.text, Qt::ElideRight, textArea.width()));
 
     // outline / selection ring
     painter->setBrush(Qt::NoBrush);
     if (selected) {
-        painter->setPen(QPen(Eclipse::Corona, 2));
+        painter->setPen(QPen(Eclipse::CoronaHover, 2));
         painter->drawRoundedRect(QRectF(card).adjusted(1, 1, -1, -1), Radius - 1, Radius - 1);
     } else {
-        painter->setPen(QPen(hover ? QColor(0x34, 0x3D, 0x52) : Eclipse::Border, 1));
+        painter->setPen(QPen(hover ? QColor(0x4A, 0x58, 0x64) : Eclipse::Border, 1));
         painter->drawRoundedRect(QRectF(card).adjusted(0.5, 0.5, -0.5, -0.5), Radius, Radius);
     }
     painter->restore();
@@ -391,5 +341,5 @@ void EclipseCardDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
 void EclipseCardDelegate::updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex&) const
 {
     const QRect card = option.rect;
-    editor->setGeometry(card.left() + 10, card.top() + bannerHeightFor(card.width()) + 4, card.width() - 20, 30);
+    editor->setGeometry(card.left() + 10, card.bottom() - 40, card.width() - 20, 30);
 }

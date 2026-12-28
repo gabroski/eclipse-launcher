@@ -190,6 +190,8 @@ class Application : public QApplication {
     bool updatesAreAllowed() const;
 
     void ShowGlobalSettings(class QWidget* parent, QString openPage = QString());
+    /// Eclipse Launcher: settings as a page of the main window (does not block)
+    void openSettingsPage(const QString& page);
 
     bool updaterEnabled();
     static QString updaterBinaryName();

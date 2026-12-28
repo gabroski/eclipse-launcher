@@ -21,7 +21,7 @@
 
 #include "FusionTheme.h"
 
-/// Eclipse Launcher's signature dark theme ("Solar Eclipse").
+/// Eclipse Launcher's signature dark theme (palette after OneClient's PolyGlass Dark).
 class EclipseDarkTheme : public FusionTheme {
    public:
     virtual ~EclipseDarkTheme() {}
@@ -39,13 +39,13 @@ class EclipseDarkTheme : public FusionTheme {
 
 /// Design tokens shared by the theme and custom-painted widgets.
 namespace Eclipse {
-inline const QColor Void{ 0x0B, 0x0D, 0x12 };       // primary background
-inline const QColor Umbra{ 0x14, 0x18, 0x22 };      // elevated surface / cards
-inline const QColor Penumbra{ 0x1E, 0x24, 0x33 };   // hover / active surface
-inline const QColor Corona{ 0xF5, 0x9E, 0x0B };     // primary accent
-inline const QColor CoronaHover{ 0xFB, 0xBF, 0x24 };
-inline const QColor Violet{ 0x7C, 0x3A, 0xED };     // secondary accent
-inline const QColor Text{ 0xF3, 0xF4, 0xF6 };
-inline const QColor Muted{ 0x9C, 0xA3, 0xAF };
-inline const QColor Border{ 0x26, 0x2D, 0x3D };
+inline const QColor Void{ 0x11, 0x17, 0x1C };       // primary background
+inline const QColor Umbra{ 0x1A, 0x22, 0x29 };      // elevated surface / cards
+inline const QColor Penumbra{ 0x23, 0x2D, 0x36 };   // hover / active surface
+inline const QColor Corona{ 0x2B, 0x4B, 0xFF };     // primary accent
+inline const QColor CoronaHover{ 0x47, 0x63, 0xFF };
+inline const QColor Violet{ 0x5B, 0x6B, 0xFF };     // secondary accent
+inline const QColor Text{ 0xE6, 0xE9, 0xFF };
+inline const QColor Muted{ 0x8E, 0x94, 0xA6 };
+inline const QColor Border{ 0x2A, 0x34, 0x3D };
 }  // namespace Eclipse

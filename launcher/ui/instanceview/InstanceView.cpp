@@ -196,6 +196,10 @@ void InstanceView::updateGeometries()
 
     qDeleteAll(m_groups);
     m_groups = cats.values();
+    if (m_groups.size() == 1 && m_groups.first()->text.isEmpty()) {
+        m_groups.first()->headless = true;
+        m_groups.first()->collapsed = false;
+    }
     updateScrollbar();
     viewport()->update();
 }

@@ -420,3 +420,18 @@
     HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
     CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
     OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## GabroConfig (`libraries/gabroconfig`)
+
+    Copyright (C) 2026 Gabro
+    Licensed under the GNU General Public License, version 3.
+
+## Fabric API (`libraries/fabric-api`)
+
+    Copyright FabricMC
+    Licensed under the Apache License, Version 2.0 (full text inside the jar).
+    Source: https://github.com/FabricMC/fabric
+
+## Poppins (`launcher/resources/eclipse/fonts`)
+
+    Licensed under the SIL Open Font License 1.1, see OFL.txt in that folder.

@@ -25,7 +25,7 @@
 
 class BaseInstance;
 
-/// Paints instances as wide 16:9 cards (banner, name, version badge, loader pill, hover actions).
+/// Paints instances as wide 16:9 cards (art, name, version and loader, hover actions).
 /// Inherits ListViewDelegate so inline renaming keeps working.
 class EclipseCardDelegate : public ListViewDelegate {
     Q_OBJECT
@@ -35,7 +35,7 @@ class EclipseCardDelegate : public ListViewDelegate {
     explicit EclipseCardDelegate(QObject* parent = nullptr);
 
     static constexpr int CardWidth = 264;     // default / minimum card width
-    static constexpr int FooterHeight = 64;
+    static constexpr int FooterHeight = 0;
 
     /// The view stretches cards to fill each row; banner stays 16:9.
     void setCardWidth(int width) { m_cardWidth = width; }
@@ -55,6 +55,12 @@ class EclipseCardDelegate : public ListViewDelegate {
     static QString minecraftVersion(BaseInstance* instance);
     /// Banner pixmap for an instance: banner.png/jpg in the instance folder, else newest screenshot. Null if none.
     static QPixmap bannerFor(BaseInstance* instance);
+    /// Path of the image bannerFor() uses, or empty.
+    static QString bannerPathFor(BaseInstance* instance);
+    /// Decodes an image scaled to cover \p cover. Null if it is missing, broken or absurdly large.
+    static QPixmap loadBanner(const QString& path, const QSize& cover);
+    /// "1.21.11 Fabric"
+    static QString captionFor(BaseInstance* instance);
 
    private:
     int m_cardWidth = CardWidth;

@@ -3,7 +3,16 @@
     <qresource prefix="/eclipse">
         <file>eclipse_dark.qss</file>
         <file>logo-wide.png</file>
+        <file>scenes/eclipse.jpg</file>
+        <file>scenes/sunset.jpg</file>
+        <file>scenes/aurora.jpg</file>
+        <file>scenes/daylight.jpg</file>
         <file>check.svg</file>
+        <file>fonts/Poppins-Regular.ttf</file>
+        <file>fonts/Poppins-Medium.ttf</file>
+        <file>fonts/Poppins-SemiBold.ttf</file>
+        <file>fonts/Poppins-Bold.ttf</file>
+        <file>fonts/OFL.txt</file>
         <file>chevron-down.svg</file>
         <file>chevron-up.svg</file>
         <file>chevron-right.svg</file>

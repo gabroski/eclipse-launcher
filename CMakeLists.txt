@@ -532,9 +532,9 @@ add_subdirectory(libraries/libnbtplusplus)
 add_subdirectory(libraries/launcher) # java based launcher part for Minecraft
 add_subdirectory(libraries/javacheck) # java compatibility checker
 
-# Eclipse Launcher: GabroConfig mod, copied into every Fabric 1.21.11 instance at launch
-install(FILES libraries/gabroconfig/gabroconfig.jar DESTINATION "${JARS_DEST_DIR}")
-file(COPY libraries/gabroconfig/gabroconfig.jar DESTINATION "${CMAKE_BINARY_DIR}/jars")
+# Eclipse Launcher: GabroConfig mod and the Fabric API (Apache-2.0) it needs, copied into every Fabric 1.21.11 instance at launch
+install(FILES libraries/gabroconfig/gabroconfig.jar libraries/fabric-api/fabric-api.jar DESTINATION "${JARS_DEST_DIR}")
+file(COPY libraries/gabroconfig/gabroconfig.jar libraries/fabric-api/fabric-api.jar DESTINATION "${CMAKE_BINARY_DIR}/jars")
 
 add_subdirectory(libraries/rainbow) # Qt extension for colors
 add_subdirectory(libraries/LocalPeer) # fork of a library from Qt solutions

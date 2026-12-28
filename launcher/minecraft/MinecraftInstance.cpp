@@ -1142,24 +1142,29 @@ QList<LaunchStep::Ptr> MinecraftInstance::createUpdateTask()
     };
 }
 
-// Eclipse Launcher: every Fabric 1.21.11 instance ships with GabroConfig (the mod only supports that version).
+// Eclipse Launcher: every Fabric 1.21.11 instance ships with GabroConfig (the mod only supports that version)
+// and with Fabric API, which GabroConfig needs to start.
 void MinecraftInstance::ensureGabroConfig()
 {
     if (!m_components->getComponent("net.fabricmc.fabric-loader") || m_components->getComponentVersion("net.minecraft") != "1.21.11")
         return;
-    const QString src = APPLICATION->getJarPath("gabroconfig.jar");
-    if (src.isEmpty() || !QFileInfo::exists(src))
-        return;
     QDir mods(modsRoot());
     if (!mods.mkpath("."))
         return;
-    if (!mods.entryList({ "gabroconfig-*.jar" }, QDir::Files).isEmpty())  // user's own copy wins
-        return;
-    const QString dst = mods.filePath("gabroconfig.jar");
-    if (QFileInfo(dst).size() != QFileInfo(src).size()) {
-        QFile::remove(dst);
-        QFile::copy(src, dst);
-    }
+    const auto ensure = [&mods](const QString& jar, const QString& ownCopy) {
+        const QString src = APPLICATION->getJarPath(jar);
+        if (src.isEmpty() || !QFileInfo::exists(src))
+            return;
+        if (!mods.entryList({ ownCopy }, QDir::Files).isEmpty())  // user's own copy wins
+            return;
+        const QString dst = mods.filePath(jar);
+        if (QFileInfo(dst).size() != QFileInfo(src).size()) {
+            QFile::remove(dst);
+            QFile::copy(src, dst);
+        }
+    };
+    ensure("gabroconfig.jar", "gabroconfig-*.jar");
+    ensure("fabric-api.jar", "fabric-api-*.jar");
 }
 
 LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, MinecraftTarget::Ptr targetToJoin)

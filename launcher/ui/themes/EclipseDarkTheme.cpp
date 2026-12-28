@@ -42,23 +42,23 @@ QPalette EclipseDarkTheme::colorScheme()
     p.setColor(QPalette::Window, Void);
     p.setColor(QPalette::WindowText, Text);
     p.setColor(QPalette::Base, Umbra);
-    p.setColor(QPalette::AlternateBase, QColor(0x18, 0x1D, 0x29));
+    p.setColor(QPalette::AlternateBase, QColor(0x1D, 0x26, 0x2E));
     p.setColor(QPalette::ToolTipBase, Penumbra);
     p.setColor(QPalette::ToolTipText, Text);
     p.setColor(QPalette::Text, Text);
     p.setColor(QPalette::Button, Umbra);
     p.setColor(QPalette::ButtonText, Text);
-    p.setColor(QPalette::BrightText, CoronaHover);
+    p.setColor(QPalette::BrightText, Qt::white);
     p.setColor(QPalette::Light, Penumbra);
     p.setColor(QPalette::Midlight, Penumbra);
     p.setColor(QPalette::Mid, Border);
-    p.setColor(QPalette::Dark, QColor(0x07, 0x08, 0x0C));
+    p.setColor(QPalette::Dark, QColor(0x0B, 0x10, 0x14));
     p.setColor(QPalette::Shadow, Qt::black);
-    p.setColor(QPalette::Link, CoronaHover);
+    p.setColor(QPalette::Link, QColor(0x9A, 0xA9, 0xFF));
     p.setColor(QPalette::LinkVisited, QColor(0xA7, 0x8B, 0xFA));
     p.setColor(QPalette::Highlight, Corona);
-    p.setColor(QPalette::HighlightedText, Void);
-    p.setColor(QPalette::PlaceholderText, QColor(0x6B, 0x72, 0x80));
+    p.setColor(QPalette::HighlightedText, Qt::white);
+    p.setColor(QPalette::PlaceholderText, QColor(0x75, 0x7B, 0x8C));
     p.setColor(QPalette::Accent, Corona);
     return fadeInactive(p, fadeAmount(), fadeColor());
 }
@@ -92,7 +92,7 @@ LogColors EclipseDarkTheme::logColorScheme()
     c.foreground[MessageLevel::Launcher] = QColor(0xC4, 0xB5, 0xFD);
     c.foreground[MessageLevel::Debug] = Eclipse::Muted;
     c.foreground[MessageLevel::Info] = Eclipse::Text;
-    c.foreground[MessageLevel::Warning] = Eclipse::CoronaHover;
+    c.foreground[MessageLevel::Warning] = QColor(0xFB, 0xBF, 0x24);
     c.foreground[MessageLevel::Error] = QColor(0xF8, 0x71, 0x71);
     c.foreground[MessageLevel::Fatal] = QColor(0xF8, 0x71, 0x71);
     return c;

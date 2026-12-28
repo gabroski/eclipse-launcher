@@ -58,6 +58,7 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
     m_ui->setupUi(this);
 
     m_ui->actionsToolbar->insertSpacer(m_ui->actionViewFolder);
+    addToolBar(Qt::TopToolBarArea, m_ui->actionsToolbar);  // Eclipse Launcher: actions above the list
 
     m_filterModel->setDynamicSortFilter(true);
     m_filterModel->setFilterCaseSensitivity(Qt::CaseInsensitive);

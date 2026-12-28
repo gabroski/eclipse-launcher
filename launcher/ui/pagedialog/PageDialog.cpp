@@ -45,7 +45,8 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     setLayout(mainLayout);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Help | QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-    buttons->button(QDialogButtonBox::Ok)->setText(tr("&OK"));
+    buttons->button(QDialogButtonBox::Ok)->setText(tr("&Save"));
+    buttons->button(QDialogButtonBox::Ok)->setProperty("eclipseRole", "primary");
     buttons->button(QDialogButtonBox::Cancel)->setText(tr("&Cancel"));
     buttons->button(QDialogButtonBox::Help)->setText(tr("Help"));
     buttons->button(QDialogButtonBox::Help)->setVisible(!BuildConfig.HELP_URL.isEmpty());
@@ -78,7 +79,8 @@ bool PageDialog::handleClose()
         return false;
 
     qDebug() << "Paged dialog close approved";
-    APPLICATION->settings()->set("PagedGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    if (isWindow())
+        APPLICATION->settings()->set("PagedGeometry", QString::fromUtf8(saveGeometry().toBase64()));
     qDebug() << "Paged dialog geometry saved";
 
     emit applied();

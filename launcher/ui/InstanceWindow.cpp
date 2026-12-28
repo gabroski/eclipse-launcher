@@ -124,7 +124,7 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         updateButtons();
 
         m_closeButton = new QPushButton(this);
-        m_closeButton->setText(tr("Close"));
+        m_closeButton->setText(parent ? tr("Back") : tr("Close"));
         horizontalLayout->addWidget(m_closeButton);
         connect(m_closeButton, &QPushButton::clicked, this, &QMainWindow::close);
 
@@ -150,7 +150,7 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
                                  .filter(QRegularExpression(".+"))
                                  .join(QStringLiteral("  ·  "));
         auto* metaLabel = new QLabel(meta, header);
-        metaLabel->setStyleSheet("color: #9CA3AF;");
+        metaLabel->setStyleSheet("color: #8E94A6;");
         metaLabel->setTextFormat(Qt::PlainText);
         headerLayout->addWidget(metaLabel);
         m_container->setSidebarHeader(header);
@@ -185,7 +185,9 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         static_cast<ManagedPackPage*>(m_container->getPage("managed_pack"))->setInstanceWindow(this);
     }
 
-    show();
+    if (!parent) {
+        show();
+    }
 }
 
 void InstanceWindow::on_instanceStatusChanged(BaseInstance::Status, BaseInstance::Status newStatus)
@@ -258,8 +260,10 @@ void InstanceWindow::closeEvent(QCloseEvent* event)
         return;
     }
 
-    APPLICATION->settings()->set("ConsoleWindowState", QString::fromUtf8(saveState().toBase64()));
-    APPLICATION->settings()->set("ConsoleWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    if (isWindow()) {
+        APPLICATION->settings()->set("ConsoleWindowState", QString::fromUtf8(saveState().toBase64()));
+        APPLICATION->settings()->set("ConsoleWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    }
     emit isClosing();
     event->accept();
 }

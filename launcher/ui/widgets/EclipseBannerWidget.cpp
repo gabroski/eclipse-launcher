@@ -66,11 +66,11 @@ void EclipseBannerWidget::paintEvent(QPaintEvent*)
             target.moveCenter(rect().center());
             p.drawPixmap(target, m_pixmap);
             QLinearGradient shade(rect().topLeft(), rect().bottomLeft());
-            shade.setColorAt(0.5, QColor(11, 13, 18, 0));
-            shade.setColorAt(1.0, QColor(11, 13, 18, 170));
+            shade.setColorAt(0.5, QColor(17, 23, 28, 0));
+            shade.setColorAt(1.0, QColor(17, 23, 28, 170));
             p.fillRect(rect(), shade);
         } else {
-            p.fillRect(rect(), QColor(0x10, 0x13, 0x1C));
+            p.fillRect(rect(), Eclipse::Void);
             QRadialGradient glow(QPointF(rect().center()), width() * 0.6);
             QColor a = m_instance ? Eclipse::Corona : Eclipse::Violet;
             a.setAlpha(120);

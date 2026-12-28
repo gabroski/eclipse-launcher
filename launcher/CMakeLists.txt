@@ -1117,6 +1117,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/ModFilterWidget.cpp
     ui/widgets/ModFilterWidget.h
     ui/widgets/PageContainer.cpp
+    ui/widgets/EclipseHomeWidgets.cpp
+    ui/widgets/EclipseHomeWidgets.h
     ui/widgets/EclipseBannerWidget.cpp
     ui/widgets/EclipseBannerWidget.h
     ui/widgets/PageContainer.h

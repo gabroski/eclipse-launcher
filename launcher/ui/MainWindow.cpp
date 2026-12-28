@@ -428,7 +428,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     setSelectedInstanceById(APPLICATION->settings()->get("SelectedInstance").toString());
 
-    // Eclipse Launcher: build the navigation rail / header / side panel shell
+    // Eclipse Launcher: build the top bar / home / versions shell
     setupEclipseShell();
 
     // removing this looks stupid
@@ -601,7 +601,7 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
 
 void MainWindow::updateMainToolBar()
 {
-    // Eclipse Launcher: navigation lives in the left rail; the classic toolbar stays hidden.
+    // Eclipse Launcher: navigation lives in the top bar; the classic toolbar stays hidden.
     // The menu bar can still be revealed with Alt (see keyReleaseEvent) or the native macOS menu.
     ui->menuBar->setVisible(ui->menuBar->isNativeMenuBar());
     ui->mainToolBar->setVisible(false);
@@ -917,17 +917,24 @@ void MainWindow::addInstance(const QString& url, const QMap<QString, QString>& e
         groupName = APPLICATION->settings()->get("LastUsedGroupForNewInstance").toString();
     }
 
-    NewInstanceDialog newInstDlg(groupName, url, extra_info, this);
-    if (!newInstDlg.exec())
-        return;
-
-    APPLICATION->settings()->set("LastUsedGroupForNewInstance", newInstDlg.instGroup());
-    APPLICATION->settings()->set("LastUsedInstDirForNewInstance", newInstDlg.instDir());
-
-    InstanceTask* creationTask = newInstDlg.extractTask();
-    if (creationTask) {
-        instanceFromInstanceTask(creationTask);
-    }
+    auto* dialog = new NewInstanceDialog(groupName, url, extra_info, this);
+    connect(dialog, &QDialog::finished, this, [this, dialog](int result) {
+        dialog->deleteLater();
+        if (result != QDialog::Accepted)
+            return;
+        APPLICATION->settings()->set("LastUsedGroupForNewInstance", dialog->instGroup());
+        APPLICATION->settings()->set("LastUsedInstDirForNewInstance", dialog->instDir());
+        if (auto* creationTask = dialog->extractTask())
+            instanceFromInstanceTask(creationTask);
+    });
+    // Eclipse Launcher: a page of the main window; imports keep the dialog because several can be queued
+    const auto nav = extra_info.value("page") == "modrinth" ? EclipseNav::Browse : EclipseNav::None;
+    const bool hosted = url.isEmpty() && hostPage(dialog, nav, [dialog] {
+        static_cast<QDialog*>(dialog)->reject();
+        return true;
+    });
+    if (!hosted)
+        dialog->exec();
 }
 
 void MainWindow::on_actionAddInstance_triggered()
@@ -1414,7 +1421,7 @@ void MainWindow::checkForUpdates()
 
 void MainWindow::on_actionSettings_triggered()
 {
-    APPLICATION->ShowGlobalSettings(this, "global-settings");
+    APPLICATION->openSettingsPage("global-settings");
 }
 
 void MainWindow::globalSettingsClosed()
@@ -1459,7 +1466,7 @@ void MainWindow::on_actionManageSkins_triggered()
 
 void MainWindow::on_actionManageAccounts_triggered()
 {
-    APPLICATION->ShowGlobalSettings(this, "accounts");
+    APPLICATION->openSettingsPage("accounts");
 }
 
 void MainWindow::on_actionReportBug_triggered()
@@ -1627,6 +1634,10 @@ void MainWindow::on_actionViewSelectedInstFolder_triggered()
 
 void MainWindow::closeEvent(QCloseEvent* event)
 {
+    if (!leaveHostedPage()) {
+        event->ignore();
+        return;
+    }
     // Save the window state and geometry.
     APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(saveState().toBase64()));
     APPLICATION->settings()->set("MainWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));

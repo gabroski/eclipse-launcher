@@ -163,7 +163,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     auto* okButton = m_buttons->button(QDialogButtonBox::Ok);
     okButton->setDefault(true);
     okButton->setAutoDefault(true);
-    okButton->setText(tr("OK"));
+    okButton->setText(tr("Create"));
     connect(okButton, &QPushButton::clicked, this, &NewInstanceDialog::accept);
 
     auto* cancelButton = m_buttons->button(QDialogButtonBox::Cancel);
@@ -194,7 +194,26 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
             m_importPage->setUrl(url);
             m_importPage->setExtraInfo(extraInfo);
         }
+    } else if (extraInfo.contains("page")) {
+        m_container->selectPage(extraInfo.value("page"));
     }
+
+    // Eclipse Launcher: only the name up front; group and location are optional extras
+    ui->verticalLayout->setContentsMargins(20, 8, 16, 0);
+    ui->line->hide();
+    ui->nameLabel->hide();
+    ui->instNameTextBox->setPlaceholderText(tr("Instance name"));
+    ui->iconButton->setIconSize({ 32, 32 });
+    auto* more = new QPushButton(tr("More options"), this);
+    more->setCheckable(true);
+    more->setAutoDefault(false);
+    ui->gridLayout_2->addWidget(more, 0, 3);
+    auto showMore = [this](bool shown) {
+        for (QWidget* w : QList<QWidget*>{ ui->groupLabel, ui->groupBox, ui->instDirLabel, ui->instDirBox })
+            w->setVisible(shown);
+    };
+    connect(more, &QPushButton::toggled, this, showMore);
+    showMore(false);
 
     updateDialogState();
 
@@ -211,7 +230,8 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
 
 void NewInstanceDialog::reject()
 {
-    APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    if (isWindow())
+        APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
 
     // This is just so that the pages get the close() call and can react to it, if needed.
     m_container->prepareToClose();
@@ -232,7 +252,8 @@ void NewInstanceDialog::accept()
         return;
     }
 
-    APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    if (isWindow())
+        APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
     importIconNow();
 
     // This is just so that the pages get the close() call and can react to it, if needed.
@@ -450,7 +471,8 @@ void NewInstanceDialog::importIconNow()
         m_instIconKey = m_importIconName.mid(0, m_importIconName.lastIndexOf('.'));
         m_importIcon = false;
     }
-    APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    if (isWindow())
+        APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
 }
 
 bool NewInstanceDialog::eventFilter(QObject* watched, QEvent* event)

@@ -40,7 +40,10 @@
 
 #pragma once
 
+#include <QHash>
 #include <QMainWindow>
+#include <QPointer>
+#include <functional>
 #include <QProcess>
 #include <QTimer>
 
@@ -54,7 +57,12 @@ class QTextEdit;
 class QToolButton;
 class QLineEdit;
 class QPushButton;
+class BaseInstance;
+class EclipseBackdrop;
 class EclipseBannerWidget;
+class EclipseRecentCard;
+class QHBoxLayout;
+class QStackedWidget;
 class InstanceProxyModel;
 class MinecraftInstance;
 class MinecraftLauncher;
@@ -82,6 +90,15 @@ class MainWindow : public QMainWindow {
     void updatesAllowedChanged(bool allowed);
 
     void processURLs(QList<QUrl> urls);
+    // Eclipse Launcher: settings, new instance and instance windows shown as pages of this window.
+    enum class EclipseNav { None, Home, Versions, Browse };
+    /// True if a page can take over without closing a form the user is filling in.
+    bool canHostPage() const;
+    /// Shows \p page in this window. \p leave closes it (saving what it should) and returns false if it refused.
+    bool hostPage(QWidget* page, EclipseNav nav, std::function<bool()> leave);
+    /// Closes the hosted page, if any. False if it refused.
+    bool leaveHostedPage();
+
    signals:
     void isClosing();
 
@@ -242,7 +259,19 @@ class MainWindow : public QMainWindow {
     void handleInstanceRename(const QString& before, const QString& after);
 
     // Eclipse Launcher shell (implemented in MainWindowEclipse.cpp)
+    enum class EclipsePage { Home, Versions };
+    void setEclipseNav(EclipseNav nav);
+    void hostedPageGone(QWidget* page);
+    void updateEclipseBackground();
+    QMenu* makeBackgroundMenu();
+    void openInstancePage(const QString& page);
     void setupEclipseShell();
+    QWidget* setupEclipseNavbar();
+    QWidget* setupEclipseHome();
+    QWidget* setupEclipseVersions();
+    void showEclipsePage(EclipsePage page);
+    QList<BaseInstance*> eclipseRecentInstances() const;
+    void updateEclipseHome();
     void updateEclipseSidePanel();
     void updateEclipseHeader();
     void onCardActionRequested(const QModelIndex& index, int action);
@@ -274,8 +303,22 @@ class MainWindow : public QMainWindow {
     // Eclipse Launcher shell widgets (owned by Qt parents)
     QWidget* m_eclipseSidePanel = nullptr;
     EclipseBannerWidget* m_eclipseBanner = nullptr;
-    QLabel* m_eclipseVersionPill = nullptr;
-    QLabel* m_eclipseLoaderPill = nullptr;
+    EclipseBackdrop* m_eclipseBackdrop = nullptr;
+    EclipsePage m_eclipsePage = EclipsePage::Home;
+    QPointer<QWidget> m_eclipseHosted;
+    std::function<bool()> m_eclipseLeave;
+    QToolButton* m_eclipseBrowseLink = nullptr;
+    QHash<QString, QLabel*> m_eclipseMeta;
+    QStackedWidget* m_eclipsePages = nullptr;
+    QToolButton* m_eclipseHomeLink = nullptr;
+    QToolButton* m_eclipseVersionsLink = nullptr;
+    QLabel* m_eclipseHeroTitle = nullptr;
+    QLabel* m_eclipseHeroSubtitle = nullptr;
+    QPushButton* m_eclipseHeroLaunch = nullptr;
+    QWidget* m_eclipseHeroOptions = nullptr;
+    QHBoxLayout* m_eclipseRecentRow = nullptr;
+    QHash<QString, EclipseRecentCard*> m_eclipseRecentCards;
+    QStringList m_eclipseRecentSignature;
     QPushButton* m_eclipseLaunchButton = nullptr;
     QToolButton* m_eclipseLaunchMenuButton = nullptr;
     QLineEdit* m_eclipseSearch = nullptr;

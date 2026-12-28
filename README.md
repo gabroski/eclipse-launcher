@@ -20,9 +20,9 @@
 
 | | |
 |---|---|
-| 🌑 **Eclipse design** | Obsidian dark theme with amber accents and its own icon set |
-| 🧭 **Side navigation** | Library, new instance, modpacks, accounts, folders and settings in one rail |
-| 🖼️ **Instance cards** | Wide cards with banners, Minecraft version and mod loader labels |
+| 🌑 **Eclipse design** | Dark blue theme with its own icon set, laid out after [OneClient](https://github.com/Polyfrost/OneLauncher) (GPL-3.0) |
+| 🏠 **Home page** | Your selected instance full-screen, one big Launch button and your recent instances |
+| 🖼️ **Instance cards** | Art cards with the Minecraft version and mod loader |
 | ⚡ **Quick actions** | Hover a card to play, edit or open its folder |
 | 🔍 **Search** | Filter your library as you type |
 | 🧩 **Mod loaders** | Fabric, Quilt, Forge, NeoForge and vanilla |

@@ -61,6 +61,7 @@ struct VisualGroup {
     InstanceView* view = nullptr;
     QString text;
     bool collapsed = false;
+    bool headless = false;  // the only group is the unnamed one: no header
     QList<VisualRow> rows;
     int firstItemIndex = 0;
     int m_verticalPosition = 0;
@@ -76,7 +77,7 @@ struct VisualGroup {
     int totalHeight() const;
 
     /// height of the group header, in pixels
-    static int headerHeight();
+    int headerHeight() const;
 
     /// height of the group content, in pixels
     int contentHeight() const;

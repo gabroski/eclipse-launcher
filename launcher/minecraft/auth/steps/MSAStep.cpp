@@ -123,11 +123,11 @@ MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(sile
             replyHandler->setCallbackText(QString(R"XXX(
     <!doctype html><html><head><meta charset="utf-8"><title>Signed in - %1</title>
     <style>
-      html,body{margin:0;height:100%;background:#0B0D12;color:#F3F4F6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+      html,body{margin:0;height:100%;background:#11171C;color:#F3F4F6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
       .wrap{height:100%;display:flex;align-items:center;justify-content:center}
-      .card{background:#141822;border:1px solid #262D3D;border-radius:16px;padding:40px 48px;text-align:center;max-width:420px}
+      .card{background:#1A2229;border:1px solid #2A343D;border-radius:16px;padding:40px 48px;text-align:center;max-width:420px}
       .ring{width:72px;height:72px;margin:0 auto 20px;border-radius:50%;background:#05060A;
-            box-shadow:0 0 0 4px #F59E0B,0 0 32px 6px rgba(239,68,68,.55)}
+            box-shadow:0 0 0 4px #2B4BFF,0 0 32px 6px rgba(43,75,255,.55)}
       h1{font-size:22px;margin:0 0 8px} p{color:#9CA3AF;margin:0;line-height:1.5}
     </style></head>
     <body><div class="wrap"><div class="card"><div class="ring"></div>
